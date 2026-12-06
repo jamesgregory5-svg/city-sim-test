@@ -41872,7 +41872,9 @@ void main() {
 #duelMenu .sub{margin:0 0 22px;color:#c8c8d8}
 #duelMenu .big{display:block;width:100%;margin:10px 0;padding:16px;border:0;border-radius:12px;font-size:22px;font-weight:700;cursor:pointer;color:#fff;background:#2b2f4a}
 #duelMenu .big.pink{background:linear-gradient(90deg,#ff3d97,#ff7ab8)}
+#duelMenu .big.offline{background:#1a3d32;border:2px solid #5ee0a8;color:#fff}
 #duelMenu .big:hover{filter:brightness(1.12)}
+#duelOffHint{margin:4px 0 12px;color:#b8dccb;font-size:14px}
 #duelMenu .duel-bo{display:flex;gap:8px;justify-content:center;margin:8px 0 14px}
 #duelMenu .duel-bo button{padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-weight:700;cursor:pointer}
 #duelMenu .duel-bo button.on{background:#ff4fa3;border-color:#ff4fa3}
@@ -41950,10 +41952,11 @@ void main() {
     const wrap = document.createElement("div");
     wrap.innerHTML = `
 <div id="duelMenu"><div class="card">
-  <h1>CITY SIM</h1><p class="sub">1 v 1 duels. Spin for a weapon, find your opponent, win the round.</p>
+  <h1>CITY SIM</h1><p class="sub">1 v 1 duels, or Play Offline against a CPU — no sign-in or network needed. Spin for a weapon, pick a character, press READY.</p>
   <div id="duelHome">
     <button type="button" class="big pink" id="duelBtnOnline">Online</button>
-    <button type="button" class="big" id="duelBtnOffline">Offline</button>
+    <button type="button" class="big offline" id="duelBtnOffline">Play Offline</button>
+    <p class="sub" id="duelOffHint">Play Offline starts a match against one CPU. It works with no sign-in and no network.</p>
   </div>
   <div id="duelOffline" hidden>
     <p>Play against one CPU. Pick the match length:</p>
@@ -41967,6 +41970,7 @@ void main() {
     <div id="duelPlayers"></div>
     <button type="button" class="linkbtn" id="duelBoardBtn">Leaderboard</button>
     <div id="duelBoard" hidden></div>
+    <button type="button" class="big offline" id="duelBtnOfflineFromOnline">Play Offline</button>
     <button type="button" class="back" data-duelback>\u2190 Back</button>
   </div>
   <div class="ver" id="duelVer"></div>
@@ -41997,10 +42001,13 @@ void main() {
     menu.querySelectorAll(".duel-bo").forEach((g) => g.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
       g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
     })));
-    $("duelBtnOffline").addEventListener("click", () => {
+    function showOfflineSetup() {
       $("duelHome").hidden = true;
+      $("duelOnline").hidden = true;
       $("duelOffline").hidden = false;
-    });
+    }
+    $("duelBtnOffline").addEventListener("click", showOfflineSetup);
+    if ($("duelBtnOfflineFromOnline")) $("duelBtnOfflineFromOnline").addEventListener("click", showOfflineSetup);
     $("duelBtnOnline").addEventListener("click", () => duelOpenLobby());
     menu.querySelectorAll("[data-duelback]").forEach((b) => b.addEventListener("click", () => {
       $("duelHome").hidden = false;
